@@ -1,0 +1,23 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>piper browser test</title>
+<script type="importmap">{"imports":{"onnxruntime-web":"https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/esm/ort.min.js"}}</script>
+<body style="font-family:sans-serif">
+<button id="b" style="font-size:20px;padding:12px">start</button>
+<pre id="log" style="white-space:pre-wrap"></pre>
+<script type="module">
+const log=(m)=>{document.getElementById('log').textContent += m+"\n";};
+document.getElementById('b').onclick = async()=>{
+ const t0=performance.now(); log('start');
+ try{
+  const tts = await import('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/dist/vits-web.js');
+  log('lib ok '+((performance.now()-t0)/1000).toFixed(2)+'s');
+  const t1=performance.now(); let last=0;
+  const wav = await tts.predict({text:"بص يا سيدي، الـ Mitochondria دي محطة الكهربا بتاعة الـ Cell، لأنها بتنتج الـ ATP، وده حوالي خمسة وتسعين في المية من طاقة الخلية. فهمت كده ولا أعيدها تاني؟", voiceId:'ar_JO-kareem-low'}, (p)=>{ const pc=Math.round(100*(p.loaded||0)/(p.total||1)); if(pc-last>=20){last=pc; log('dl '+pc+'%');} });
+  const ms=performance.now()-t1;
+  log('synth '+ms.toFixed(0)+'ms bytes '+wav.size);
+  const url=URL.createObjectURL(wav); const a=new Audio(url); a.controls=true; document.body.appendChild(a);
+  log('DONE');
+ }catch(e){ log('ERR '+(e&&e.message||e)); console.log(e); }
+};
+</script>
